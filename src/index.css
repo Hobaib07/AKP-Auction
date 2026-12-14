@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@theme { --color-night:#06202a; --color-panel:#0a3440; --color-ice:#a9e6ee; --font-display:Anton,Impact,sans-serif; --font-body:'Barlow Condensed',sans-serif; }
+body { @apply font-body text-lg text-white min-h-screen; background:repeating-conic-gradient(from 0deg at 50% 0,#ffffff08 0 4deg,transparent 4deg 12deg),radial-gradient(at top,#104553,#04171e 70%) fixed; }
+h1,h2,h3 { @apply font-display uppercase tracking-wide; }
+.box { @apply rounded-xl border border-ice/40 bg-night/80 p-4; }
+.btn { @apply rounded-lg bg-ice px-4 py-2 font-bold text-night cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-white; }
+.field { @apply w-full rounded-lg border border-ice/40 bg-night px-3 py-2; }
+.tag { @apply inline-block bg-ice px-5 py-1 font-bold uppercase text-night; clip-path:polygon(7% 0,100% 0,93% 100%,0 100%); }
