@@ -1,4 +1,4 @@
-import { collection, doc, runTransaction } from 'firebase/firestore'
+import { collection, doc, getDocs, runTransaction, writeBatch } from 'firebase/firestore'
 import { db } from './firebase'
 import { start, placeBid, closeLot } from './logic'
 
@@ -60,3 +60,12 @@ export const close = (seen, sold) => act(seen, (tx, s, p) => {
   tx.set(stateRef(), next.state)
   tx.update(playerRef(p.id), next.player)
 })
+
+// Clears the auction. wipePlayers=false keeps the players and makes them available again.
+export async function resetAuction(wipePlayers) {
+  const snap = await getDocs(collection(db, 'players'))
+  const b = writeBatch(db)
+  snap.docs.forEach(d => wipePlayers ? b.delete(d.ref) : b.update(d.ref, { status: 'pending', team: null, price: 0, history: [] }))
+  b.delete(stateRef())
+  await b.commit()
+}

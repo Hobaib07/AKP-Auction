@@ -47,4 +47,4 @@ Alternatively use Vercel or Netlify (build `npm run build`, output `dist`, add t
 - SOLD needs a bid. UNSOLD works only with no bids. Both ask for confirmation and cannot be undone.
 - Unsold players return once in round 2. The auction then ends.
 - Operate from the admin screen; others can watch the Auction and Results tabs live.
-- To reset after a rehearsal, delete `state/auction` and the `players` collection in Firestore, then register again.
+- To reset, open Admin and use **Reset auction, keep players** (everyone returns to unsold, budgets cleared) or **Delete everything** (players removed too). Type RESET to confirm.

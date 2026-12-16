@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth'
 import { auth } from './firebase'
-import { addPlayer, removePlayer, startAuction } from './store'
+import { addPlayer, removePlayer, startAuction, resetAuction } from './store'
 import { newTeams, lac } from './logic'
 
 const POS = ['Goalkeeper', 'Defense', 'Midfielder', 'Striker']
@@ -66,6 +66,14 @@ export default function Admin({ user, isAdmin, players, state, run, busy }) {
           {open && <button className="btn" disabled={busy} onClick={() => confirm(`Remove ${p.name}?`) && run(() => removePlayer(p.id))}>Remove</button>}
         </li>)}
       </ul>
+      <div className="box md:col-span-2">
+        <h3 className="text-2xl">Reset auction</h3>
+        <p>Use after a rehearsal or before a new auction. This cannot be undone.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {[[false, 'Reset auction, keep players'], [true, 'Delete everything']].map(([wipe, label]) =>
+            <button key={label} className="btn" disabled={busy} onClick={() => prompt(`Type RESET to confirm: ${label}`) === 'RESET' && run(() => resetAuction(wipe))}>{label}</button>)}
+        </div>
+      </div>
     </div>
   )
 }
