@@ -50,5 +50,6 @@ Alternatively use Vercel or Netlify (build `npm run build`, output `dist`, add t
 6. Unsold players return in round 2 (random order, Round 2 screen) and must all be sold.
 7. Last come the senior (40+) players: a special slide introduces them, then their bidding starts. They must be sold. Every team keeps a reserve (default 5 LAC) that rounds 1 and 2 cannot spend, so it is available for the senior round.
 8. A "Bidding successfully ended" screen appears with buttons for Results (squads, prices, history) and **Fixtures** (league schedule, then a final; match length, break and start time can be changed on the page).
+- **Undo last bid** takes back a mis-tapped bid. UNSOLD works only when there is no bid, and only in round 1.
 - First bid is the base price, each later bid adds 50,000. SOLD needs a bid. Actions cannot be undone.
 - To reset use Admin > Reset auction (type RESET).

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { fixtures, start, moveSlide, proceed, placeBid, closeLot, bidError, newTeams } from '../src/logic.js'
+import { fixtures, start, moveSlide, proceed, undoBid, placeBid, closeLot, bidError, newTeams } from '../src/logic.js'
 
 const mk = n => ({ id: 'p' + n, number: n, age: n === 7 ? 45 : 20, base: 100000, status: 'pending', history: [] })
 const ps = [1, 2, 3, 4, 5, 6, 7].map(mk), f = id => ps.find(p => p.id === id)
@@ -52,4 +52,22 @@ test('fixtures: every pair once', () => {
     assert.equal(x.length, n * (n - 1) / 2)
     assert.equal(new Set(x.map(([a, b]) => `${a}-${b}`)).size, x.length)
   }
+})
+
+test('spin order is random and bids can be undone', () => {
+  const q = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => ({ ...mk(n), age: n === 9 ? 45 : 20 }))
+  let s = start(q, teams(), 6, 100000)
+  for (let i = 0; i < 5; i++) s = moveSlide(s, 1)
+  const firsts = new Set()
+  for (let i = 0; i < 400; i++) firsts.add(proceed(s).current)
+  assert.deepEqual([...firsts].sort(), ['p5', 'p6', 'p7', 'p8'])
+  s = proceed(s)
+  const a = q.find(p => p.id === s.current)
+  s = placeBid(placeBid(s, a, 0), a, 1)
+  s = undoBid(s)
+  assert.deepEqual([s.leader, s.bid], [0, 100000])
+  s = undoBid(s)
+  assert.deepEqual([s.leader, s.bid], [null, 0])
+  assert.throws(() => undoBid(s), /No bid/)
+  assert.ok(sell(s, a, false))
 })

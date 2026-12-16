@@ -1,6 +1,6 @@
 import PlayerCard from './PlayerCard'
 import Intro from './Intro'
-import { bid, close, go } from './store'
+import { bid, close, go, undo } from './store'
 import { bidError, nextBid, mustSell, lac } from './logic'
 
 export default function Auction({ state: s, players, isAdmin, run, busy }) {
@@ -50,7 +50,9 @@ export default function Auction({ state: s, players, isAdmin, run, busy }) {
         {isAdmin && <div className="grid grid-cols-2 gap-3">
           <button className="btn text-2xl" disabled={busy || s.leader === null} onClick={() => confirm(`Sell ${p.name} to ${s.teams[s.leader].name} for ${lac(s.bid)}?`) && run(() => close(s, true))}>SOLD</button>
           <button className="btn text-2xl" disabled={busy || s.leader !== null || must} onClick={() => confirm(`Mark ${p.name} unsold?`) && run(() => close(s, false))}>UNSOLD</button>
+          {s.leader !== null && <button className="btn col-span-2" disabled={busy} onClick={() => run(() => undo(s))}>Undo last bid</button>}
         </div>}
+        {isAdmin && (must || s.leader !== null) && <p className="text-center text-ice">{must ? 'This player must be sold.' : 'A player with a bid must be sold. Use Undo last bid to mark unsold.'}</p>}
       </div>
     </div>
   )

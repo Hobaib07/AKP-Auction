@@ -25,11 +25,11 @@ export function bidError(s, p, i) {
 
 // Order: round 1 (spin, random) -> round 2 (unsold, random) -> senior splash + senior round 3 -> finished (round 4).
 function advance(s) {
-  const base = { ...s, current: null, bid: 0, leader: null, wait: null }
+  const base = { ...s, current: null, bid: 0, leader: null, wait: null, log: [] }
   if (!s.queue.length) {
     if (s.round === 1 && s.rest.length) return { ...base, wait: 'spin' }
     if (s.round === 1 && s.unsold.length) return { ...base, round: 2, queue: shuffle(s.unsold), unsold: [], wait: 'round2' }
-    if (s.round <= 2 && s.seniors.length) return { ...base, round: 3, queue: s.seniors, seniors: [], wait: 'seniors' }
+    if (s.round <= 2 && s.seniors.length) return { ...base, round: 3, queue: shuffle(s.seniors), seniors: [], wait: 'seniors' }
     return { ...base, round: 4 }
   }
   const [current, ...queue] = s.queue
@@ -71,7 +71,14 @@ export function proceed(s) {
 export function placeBid(s, p, i) {
   const error = bidError(s, p, i)
   if (error) throw Error(error)
-  return { ...s, bid: nextBid(s, p), leader: i }
+  return { ...s, bid: nextBid(s, p), leader: i, log: [...(s.log || []), { team: i, bid: nextBid(s, p) }] }
+}
+
+// Takes back the latest bid (a mis-tap), so the player can be bid on again or marked unsold.
+export function undoBid(s) {
+  if (!s.current || s.leader === null) throw Error('No bid to undo')
+  const log = (s.log || []).slice(0, -1), prev = log[log.length - 1]
+  return { ...s, log, bid: prev ? prev.bid : 0, leader: prev ? prev.team : null }
 }
 
 export function closeLot(s, p, sold) {

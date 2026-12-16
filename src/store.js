@@ -1,6 +1,6 @@
 import { collection, doc, getDocs, runTransaction, writeBatch } from 'firebase/firestore'
 import { db } from './firebase'
-import { start, placeBid, closeLot, moveSlide, proceed } from './logic'
+import { start, placeBid, closeLot, moveSlide, proceed, undoBid } from './logic'
 
 const stateRef = () => doc(db, 'state', 'auction')
 const playerRef = id => doc(db, 'players', id)
@@ -58,6 +58,7 @@ async function act(seen, apply) {
 }
 export const go = seen => act(seen, (tx, s) => tx.set(stateRef(), proceed(s)))
 export const slide = (seen, d) => act(seen, (tx, s) => tx.set(stateRef(), moveSlide(s, d)))
+export const undo = seen => act(seen, (tx, s) => tx.set(stateRef(), undoBid(s)))
 export const bid = (seen, i) => act(seen, (tx, s, p) => tx.set(stateRef(), placeBid(s, p, i)))
 export const close = (seen, sold) => act(seen, (tx, s, p) => {
   const next = closeLot(s, p, sold)
