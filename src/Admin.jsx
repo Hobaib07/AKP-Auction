@@ -9,6 +9,7 @@ const form = e => Object.fromEntries(new FormData(e.target))
 
 export default function Admin({ user, isAdmin, players, state, run, busy }) {
   const [file, setFile] = useState(null)
+  const [T, setT] = useState(5)
   if (!user) return (
     <form className="box mx-auto grid max-w-sm gap-3" onSubmit={e => { e.preventDefault(); const f = form(e); run(() => signInWithEmailAndPassword(auth, f.email, f.password)) }}>
       <h2 className="text-3xl">Admin sign in</h2>
@@ -33,7 +34,7 @@ export default function Admin({ user, isAdmin, players, state, run, busy }) {
   const begin = e => {
     e.preventDefault()
     const f = form(e)
-    const teams = newTeams([0, 1, 2, 3, 4].map(i => f['t' + i].trim()), +f.budget)
+    const teams = newTeams([...Array(T).keys()].map(i => ({ name: f['t' + i].trim(), manager: f['m' + i], captain: f['c' + i] })), +f.budget)
     if (confirm('Start the auction? Registration, teams and budgets will be locked.')) run(() => startAuction(players, teams, +f.max))
   }
   return (
@@ -52,7 +53,14 @@ export default function Admin({ user, isAdmin, players, state, run, busy }) {
         </form>
         <form className="box grid content-start gap-2" onSubmit={begin}>
           <h3 className="text-2xl">Teams and auction</h3>
-          {[0, 1, 2, 3, 4].map(i => <input key={i} className="field" name={'t' + i} defaultValue={`Team ${i + 1}`} aria-label={`Team ${i + 1} name`} required />)}
+          <label>Number of teams<input className="field" type="number" min="2" max="12" value={T} onChange={e => setT(Math.min(12, Math.max(2, +e.target.value || 2)))} /></label>
+          {[...Array(T).keys()].map(i => <fieldset key={i} className="grid gap-1 rounded-lg border border-ice/30 p-2">
+            <input className="field" name={'t' + i} defaultValue={`Team ${i + 1}`} aria-label={`Team ${i + 1} name`} required />
+            {['m', 'c'].map(k => <select key={k} className="field" name={k + i} defaultValue="" required aria-label={`Team ${i + 1} ${k === 'm' ? 'manager' : 'captain'}`}>
+              <option value="" disabled>{k === 'm' ? 'Select manager' : 'Select captain'}</option>
+              {players.map(p => <option key={p.id} value={p.id}>#{p.number} {p.name}</option>)}
+            </select>)}
+          </fieldset>)}
           <label>Budget per team (taka)<input className="field" name="budget" type="number" min="100000" step="50000" defaultValue="2000000" required /></label>
           <label>Maximum squad size<input className="field" name="max" type="number" min="1" defaultValue="11" required /></label>
           <button className="btn" disabled={busy || !players.length}>Start auction</button>

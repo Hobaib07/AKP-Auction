@@ -6,3 +6,7 @@ h1,h2,h3 { @apply font-display uppercase tracking-wide; }
 .btn { @apply rounded-lg bg-ice px-4 py-2 font-bold text-night cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-white; }
 .field { @apply w-full rounded-lg border border-ice/40 bg-night px-3 py-2; }
 .tag { @apply inline-block bg-ice px-5 py-1 font-bold uppercase text-night; clip-path:polygon(7% 0,100% 0,93% 100%,0 100%); }
+
+@keyframes pop { from { transform: scale(.7); opacity: 0 } to { transform: none; opacity: 1 } }
+.animate-pop { animation: pop .6s cubic-bezier(.2,1.4,.4,1) }
+@media (prefers-reduced-motion: reduce) { .animate-pop { animation: none } }

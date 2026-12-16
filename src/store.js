@@ -1,6 +1,6 @@
 import { collection, doc, getDocs, runTransaction, writeBatch } from 'firebase/firestore'
 import { db } from './firebase'
-import { start, placeBid, closeLot } from './logic'
+import { start, placeBid, closeLot, moveSlide, proceed } from './logic'
 
 const stateRef = () => doc(db, 'state', 'auction')
 const playerRef = id => doc(db, 'players', id)
@@ -42,18 +42,22 @@ export const removePlayer = id => runTransaction(db, async tx => {
 export const startAuction = (players, teams, maxSquad) => runTransaction(db, async tx => {
   if (locked(await tx.get(stateRef()))) throw Error('Auction already started')
   tx.set(stateRef(), start(players, teams, maxSquad))
+  teams.forEach((t, i) => [['manager', t.manager], ['captain', t.captain]].forEach(([role, id]) =>
+    tx.update(playerRef(id), { team: i, role, status: 'assigned', price: 0 })))
 })
 
 // `seen` is what the auctioneer had on screen. A stale click or second tab is rejected.
 async function act(seen, apply) {
   await runTransaction(db, async tx => {
     const s = (await tx.get(stateRef())).data()
-    if (!s || s.current !== seen.current || s.bid !== seen.bid || s.leader !== seen.leader || s.round !== seen.round)
+    if (!s || s.current !== seen.current || s.bid !== seen.bid || s.leader !== seen.leader || s.round !== seen.round || s.slide !== seen.slide || s.wait !== seen.wait)
       throw Error('The auction changed. Check the screen and try again.')
-    const snap = await tx.get(playerRef(s.current))
-    apply(tx, s, { id: snap.id, ...snap.data() })
+    const snap = s.current ? await tx.get(playerRef(s.current)) : null
+    apply(tx, s, snap && { id: snap.id, ...snap.data() })
   })
 }
+export const go = seen => act(seen, (tx, s) => tx.set(stateRef(), proceed(s)))
+export const slide = (seen, d) => act(seen, (tx, s) => tx.set(stateRef(), moveSlide(s, d)))
 export const bid = (seen, i) => act(seen, (tx, s, p) => tx.set(stateRef(), placeBid(s, p, i)))
 export const close = (seen, sold) => act(seen, (tx, s, p) => {
   const next = closeLot(s, p, sold)
@@ -65,7 +69,7 @@ export const close = (seen, sold) => act(seen, (tx, s, p) => {
 export async function resetAuction(wipePlayers) {
   const snap = await getDocs(collection(db, 'players'))
   const b = writeBatch(db)
-  snap.docs.forEach(d => wipePlayers ? b.delete(d.ref) : b.update(d.ref, { status: 'pending', team: null, price: 0, history: [] }))
+  snap.docs.forEach(d => wipePlayers ? b.delete(d.ref) : b.update(d.ref, { status: 'pending', team: null, role: null, price: 0, history: [] }))
   b.delete(stateRef())
   await b.commit()
 }

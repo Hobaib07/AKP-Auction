@@ -1,5 +1,6 @@
 import { lac } from './logic'
-export default function PlayerCard({ p }) {
+// role/team (optional): shows the role in place of the base price, used for managers and captains.
+export default function PlayerCard({ p, role, team }) {
   return (
     <article className="box mx-auto w-full max-w-md border-2 text-center">
       <header className="flex items-start justify-between gap-2 text-left">
@@ -17,7 +18,7 @@ export default function PlayerCard({ p }) {
         {[p.pos1, p.pos2].filter(Boolean).map(x => <span key={x} className="rounded-lg border border-ice bg-panel py-2">{x}</span>)}
       </div>
       <div className="flex items-center justify-between rounded-lg border-2 border-ice p-2 text-2xl font-bold">
-        FIXED BASE PRICE<span className="tag font-display">{lac(p.base)}</span>
+        {role ? <>{team}<span className="tag font-display">{role}</span></> : <>FIXED BASE PRICE<span className="tag font-display">{lac(p.base)}</span></>}
       </div>
     </article>
   )

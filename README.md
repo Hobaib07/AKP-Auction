@@ -42,9 +42,12 @@ Open the URL shown, go to **Admin** and sign in.
 Alternatively use Vercel or Netlify (build `npm run build`, output `dist`, add the `VITE_` variables), and add the site domain under Authentication > Settings > Authorized domains.
 
 ## Running the auction
-- Register all players, set team names, budget and squad size, then **Start auction**. These lock at start.
-- Players come up in jersey-number order. The first bid is the base price; each later bid adds 50,000.
-- SOLD needs a bid. UNSOLD works only with no bids. Both ask for confirmation and cannot be undone.
-- Unsold players return once in round 2. The auction then ends.
-- Operate from the admin screen; others can watch the Auction and Results tabs live.
-- To reset, open Admin and use **Reset auction, keep players** (everyone returns to unsold, budgets cleared) or **Delete everything** (players removed too). Type RESET to confirm.
+1. Register every player (photo and age), including each team's manager and captain.
+2. In Admin enter the **number of teams**, then each team's name, manager and captain (chosen from the players), the budget and squad size. **Start auction** locks everything.
+3. The Auction tab shows landscape slides (viewers follow live; admin uses Back / Next): manager list, captain list, each team's manager x captain, then all teams together.
+4. Managers and captains are not bid on. They join their team automatically and count toward the squad size.
+5. Players aged 40+ go first and must be sold. Then the admin presses **SPIN** and everyone else comes in random order.
+6. Unsold players return in round 2 (random order, with a Round 2 screen) and must all be sold.
+7. A "Bidding successfully ended" screen appears with buttons for Results (squads, prices, history) and **Fixtures** (league schedule, then a final; match length, break and start time can be changed on the page).
+- First bid is the base price, each later bid adds 50,000. SOLD needs a bid. Actions cannot be undone.
+- To reset use Admin > Reset auction (type RESET).
