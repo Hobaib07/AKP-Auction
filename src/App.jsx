@@ -48,7 +48,7 @@ export default function App() {
   const props = { state, players, user, isAdmin, run, busy }
   return (
     <div className="mx-auto max-w-6xl p-3">
-      <nav className="mb-4 flex flex-wrap gap-2">{TABS.filter(t => t !== 'fixtures' || state?.round === 3).map(t => <a key={t} href={'#' + t} className={`rounded-lg border border-ice/40 px-4 py-1 font-bold capitalize ${tab === t ? 'bg-ice text-night' : ''}`}>{t}</a>)}</nav>
+      <nav className="mb-4 flex flex-wrap gap-2">{TABS.filter(t => t !== 'fixtures' || state?.round === 4).map(t => <a key={t} href={'#' + t} className={`rounded-lg border border-ice/40 px-4 py-1 font-bold capitalize ${tab === t ? 'bg-ice text-night' : ''}`}>{t}</a>)}</nav>
       {!configured && <p role="alert" className="box mb-4">Firebase is not configured. Copy .env.example to .env, add your keys, then restart. See README.md.</p>}
       {error && <p role="alert" className="box mb-4 border-red-400 text-red-200">{error}</p>}
       {tab === 'home' && <Home />}

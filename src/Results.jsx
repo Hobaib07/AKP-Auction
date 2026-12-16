@@ -8,7 +8,7 @@ export default function Results({ state: s, players }) {
     ['Total spent', lac(total)], ['Average price', lac(sold.length ? total / sold.length : 0)], ['Top buy', sold[0] ? `${sold[0].name}, ${lac(sold[0].price)}` : 'None']]
   return (
     <div className="grid gap-4">
-      <h2 className="text-3xl">{s.round === 3 ? 'Final results' : 'Live standings'}</h2>
+      <h2 className="text-3xl">{s.round === 4 ? 'Final results' : 'Live standings'}</h2>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">{stats.map(([k, v]) => <div key={k} className="box">{k}<p className="font-display text-2xl text-ice">{v}</p></div>)}</div>
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">{s.teams.map((t, i) => <div key={i} className="box">
         <h3 className="text-2xl">{t.name}</h3><p className="text-ice">Spent {lac(t.spent)} · Left {lac(t.budget - t.spent)}</p>

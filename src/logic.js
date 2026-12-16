@@ -3,7 +3,7 @@ export const lac = n => `${+(n / 100000).toFixed(2)} LAC`
 // Each team: { name, manager, captain } (player ids). Manager and captain are already in the squad.
 export const newTeams = (list, budget) => list.map(t => ({ ...(typeof t === 'string' ? { name: t } : t), budget, spent: 0, count: t.manager ? 2 : 0 }))
 export const nextBid = (s, p) => (s.leader === null ? p.base : s.bid + STEP)
-export const mustSell = (s, p) => p.age >= 40 || s.round === 2
+export const mustSell = (s, p) => s.round >= 2
 
 const rand = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32
 export function shuffle(a) {
@@ -17,23 +17,27 @@ export function bidError(s, p, i) {
   if (!p || s.current !== p.id || p.status === 'sold') return 'No live player'
   if (s.leader === i) return 'Already leading'
   if (t.count >= s.maxSquad) return 'Squad full'
-  if (nextBid(s, p) > t.budget - t.spent) return 'Over budget'
+  const left = t.budget - t.spent, keep = s.round < 3 ? s.reserve || 0 : 0
+  if (nextBid(s, p) > left) return 'Over budget'
+  if (nextBid(s, p) > left - keep) return 'Reserve for seniors'
   return ''
 }
 
-// Order: 40+ players (queue) -> wait for SPIN (rest, random) -> round 2 splash (unsold, random) -> finished (round 3).
+// Order: round 1 (spin, random) -> round 2 (unsold, random) -> senior splash + senior round 3 -> finished (round 4).
 function advance(s) {
   const base = { ...s, current: null, bid: 0, leader: null, wait: null }
   if (!s.queue.length) {
-    if (s.rest.length) return { ...base, wait: 'spin' }
+    if (s.round === 1 && s.rest.length) return { ...base, wait: 'spin' }
     if (s.round === 1 && s.unsold.length) return { ...base, round: 2, queue: shuffle(s.unsold), unsold: [], wait: 'round2' }
-    return { ...base, round: 3 }
+    if (s.round <= 2 && s.seniors.length) return { ...base, round: 3, queue: s.seniors, seniors: [], wait: 'seniors' }
+    return { ...base, round: 4 }
   }
   const [current, ...queue] = s.queue
   return { ...base, current, queue }
 }
 
-export function start(players, teams, maxSquad) {
+// reserve: money every team must keep for the senior (40+) round, so rounds 1 and 2 cannot use it.
+export function start(players, teams, maxSquad, reserve = 0) {
   if (teams.length < 2 || teams.length > 12) throw Error('Use between 2 and 12 teams')
   if (teams.some(t => !t.name.trim() || !(t.budget > 0))) throw Error('Every team needs a name and a budget')
   if (new Set(teams.map(t => t.name.trim().toLowerCase())).size !== teams.length) throw Error('Team names must be different')
@@ -45,8 +49,10 @@ export function start(players, teams, maxSquad) {
   if (teams.length * maxSquad < players.length) throw Error('Squads are too small for all players')
   const pool = players.filter(p => !roles.includes(p.id)).sort((a, b) => a.number - b.number)
   if (!pool.length) throw Error('No players left to auction')
+  const seniors = pool.filter(p => p.age >= 40), rest = pool.filter(p => p.age < 40)
+  if (!(reserve >= 0) || (seniors.length && teams.some(t => t.budget <= reserve))) throw Error('Every budget must be more than the senior reserve')
   const ids = list => list.map(p => p.id)
-  return { round: 1, slide: 0, slides: teams.length + 3, queue: ids(pool.filter(p => p.age >= 40)), rest: ids(pool.filter(p => p.age < 40)),
+  return { round: 1, slide: 0, slides: teams.length + 3, queue: [], rest: ids(rest), seniors: ids(seniors), reserve: seniors.length ? reserve : 0,
     unsold: [], teams, maxSquad, current: null, bid: 0, leader: null, wait: null }
 }
 
@@ -58,7 +64,7 @@ export function moveSlide(s, d) {
 
 export function proceed(s) {
   if (s.wait === 'spin') return advance({ ...s, queue: shuffle(s.rest), rest: [], wait: null })
-  if (s.wait === 'round2') return advance({ ...s, wait: null })
+  if (s.wait === 'round2' || s.wait === 'seniors') return advance({ ...s, wait: null })
   throw Error('Nothing to start right now')
 }
 

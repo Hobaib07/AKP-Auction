@@ -8,7 +8,7 @@ export default function Fixtures({ state: s }) {
   const [dur, setDur] = useState(14)
   const [gap, setGap] = useState(2)
   const [start, setStart] = useState('00:00')
-  if (s?.round !== 3) return <p className="box">Fixtures appear after the auction ends.</p>
+  if (s?.round !== 4) return <p className="box">Fixtures appear after the auction ends.</p>
   const [h, m] = start.split(':').map(Number)
   const base = (h || 0) * 60 + (m || 0)
   const rows = fixtures(s.teams.length).map(([a, b]) => ({ a: s.teams[a].name, b: s.teams[b].name }))

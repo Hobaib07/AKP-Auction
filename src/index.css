@@ -10,3 +10,14 @@ h1,h2,h3 { @apply font-display uppercase tracking-wide; }
 @keyframes pop { from { transform: scale(.7); opacity: 0 } to { transform: none; opacity: 1 } }
 .animate-pop { animation: pop .6s cubic-bezier(.2,1.4,.4,1) }
 @media (prefers-reduced-motion: reduce) { .animate-pop { animation: none } }
+
+@keyframes fromL { from { transform: translateX(-140px); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes fromR { from { transform: translateX(140px); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes bondpop { 0% { transform: scale(0); opacity: 0 } 70% { transform: scale(1.4) } 100% { transform: scale(1); opacity: 1 } }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 #a9e6ee99 } 50% { box-shadow: 0 0 0 20px #a9e6ee00 } }
+@keyframes fadeup { from { transform: translateY(14px); opacity: 0 } to { transform: none; opacity: 1 } }
+.from-l { animation: fromL .8s ease-out both }
+.from-r { animation: fromR .8s ease-out both }
+.bond { animation: bondpop .6s .7s cubic-bezier(.2, 1.6, .4, 1) both, glow 1.8s 1.3s infinite }
+.fade-up { animation: fadeup .6s 1.3s ease-out both }
+@media (prefers-reduced-motion: reduce) { .from-l, .from-r, .bond, .fade-up { animation: none } }

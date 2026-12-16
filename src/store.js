@@ -39,9 +39,9 @@ export const removePlayer = id => runTransaction(db, async tx => {
   tx.delete(playerRef(id))
 })
 
-export const startAuction = (players, teams, maxSquad) => runTransaction(db, async tx => {
+export const startAuction = (players, teams, maxSquad, reserve) => runTransaction(db, async tx => {
   if (locked(await tx.get(stateRef()))) throw Error('Auction already started')
-  tx.set(stateRef(), start(players, teams, maxSquad))
+  tx.set(stateRef(), start(players, teams, maxSquad, reserve))
   teams.forEach((t, i) => [['manager', t.manager], ['captain', t.captain]].forEach(([role, id]) =>
     tx.update(playerRef(id), { team: i, role, status: 'assigned', price: 0 })))
 })

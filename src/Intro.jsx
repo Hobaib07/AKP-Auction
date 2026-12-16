@@ -22,8 +22,11 @@ export default function Intro({ state: s, players, isAdmin, run, busy }) {
   } else if (i < T + 2) {
     const t = s.teams[i - 2]
     body = <><h2 className="text-5xl md:text-7xl">{t.name}</h2>
-      <div className="flex flex-wrap items-center justify-center gap-4 md:gap-10">
-        <Zoom z={0.7}><PlayerCard p={who(t.manager)} role="manager" team={t.name} /></Zoom><span className="font-display text-5xl text-ice">×</span><Zoom z={0.7}><PlayerCard p={who(t.captain)} role="captain" team={t.name} /></Zoom>
+      <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8">
+        <div className="from-l"><Zoom z={0.7}><PlayerCard p={who(t.manager)} role="manager" team={t.name} /></Zoom></div>
+        <span className="bond grid size-16 place-items-center rounded-full border-2 border-ice bg-night text-4xl" role="img" aria-label="bonded together">🤝</span>
+        <div className="from-r"><Zoom z={0.7}><PlayerCard p={who(t.captain)} role="captain" team={t.name} /></Zoom></div>
+        <p className="fade-up w-full text-center text-2xl text-ice">One team, one bond: {t.name}</p>
       </div></>
   } else {
     body = <><h2 className="text-4xl md:text-6xl">All teams</h2>

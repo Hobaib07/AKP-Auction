@@ -35,7 +35,7 @@ export default function Admin({ user, isAdmin, players, state, run, busy }) {
     e.preventDefault()
     const f = form(e)
     const teams = newTeams([...Array(T).keys()].map(i => ({ name: f['t' + i].trim(), manager: f['m' + i], captain: f['c' + i] })), +f.budget)
-    if (confirm('Start the auction? Registration, teams and budgets will be locked.')) run(() => startAuction(players, teams, +f.max))
+    if (confirm('Start the auction? Registration, teams and budgets will be locked.')) run(() => startAuction(players, teams, +f.max, +f.reserve))
   }
   return (
     <div className="grid gap-4 md:grid-cols-2">
@@ -63,6 +63,7 @@ export default function Admin({ user, isAdmin, players, state, run, busy }) {
           </fieldset>)}
           <label>Budget per team (taka)<input className="field" name="budget" type="number" min="100000" step="50000" defaultValue="2000000" required /></label>
           <label>Maximum squad size<input className="field" name="max" type="number" min="1" defaultValue="11" required /></label>
+          <label>Kept for senior (40+) round, per team (taka)<input className="field" name="reserve" type="number" min="0" step="50000" defaultValue="500000" required /></label>
           <button className="btn" disabled={busy || !players.length}>Start auction</button>
         </form>
       </> : <p className="box md:col-span-2">The auction has started. Run it from the Auction tab.</p>}

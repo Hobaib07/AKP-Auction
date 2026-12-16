@@ -46,8 +46,9 @@ Alternatively use Vercel or Netlify (build `npm run build`, output `dist`, add t
 2. In Admin enter the **number of teams**, then each team's name, manager and captain (chosen from the players), the budget and squad size. **Start auction** locks everything.
 3. The Auction tab shows landscape slides (viewers follow live; admin uses Back / Next): manager list, captain list, each team's manager x captain, then all teams together.
 4. Managers and captains are not bid on. They join their team automatically and count toward the squad size.
-5. Players aged 40+ go first and must be sold. Then the admin presses **SPIN** and everyone else comes in random order.
-6. Unsold players return in round 2 (random order, with a Round 2 screen) and must all be sold.
-7. A "Bidding successfully ended" screen appears with buttons for Results (squads, prices, history) and **Fixtures** (league schedule, then a final; match length, break and start time can be changed on the page).
+5. Press **SPIN** and all players under 40 come in a random order (round 1).
+6. Unsold players return in round 2 (random order, Round 2 screen) and must all be sold.
+7. Last come the senior (40+) players: a special slide introduces them, then their bidding starts. They must be sold. Every team keeps a reserve (default 5 LAC) that rounds 1 and 2 cannot spend, so it is available for the senior round.
+8. A "Bidding successfully ended" screen appears with buttons for Results (squads, prices, history) and **Fixtures** (league schedule, then a final; match length, break and start time can be changed on the page).
 - First bid is the base price, each later bid adds 50,000. SOLD needs a bid. Actions cannot be undone.
 - To reset use Admin > Reset auction (type RESET).
